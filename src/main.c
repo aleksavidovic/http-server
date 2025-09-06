@@ -8,6 +8,16 @@
 
 #define BUFFER_SIZE 1024
 
+typedef enum {
+	INVALID = -1,
+	GET
+} HTTP_Method_t;
+
+typedef struct {
+	char* uri;
+	HTTP_Method_t method;	
+} HTTP_Request_t;
+
 void* handle_client(void* arg) {
 	int *client_sock_ptr = (int *)arg;
 	int client_sockfd = *client_sock_ptr;
@@ -22,8 +32,29 @@ void* handle_client(void* arg) {
 	} else {
 		printf("Received data: [%s]\n", buffer);
 	}
+	HTTP_Request_t request = {0};
 
-	if ( write(client_sockfd, buffer, received_bytes) < 0 ) {
+	// Parse HTTP
+	char* method = strtok(buffer, " ");
+	char* uri = strtok(NULL, " ");
+	// strcpy(request.uri, uri);
+	if (strcmp(method, "GET") == 0) {
+		request.method = GET;
+	}
+	printf("Request received.\n");
+	char* resp;
+
+	if (request.method == GET) {
+		if (strcmp(uri, "/home.html") == 0) {
+			resp = 
+				"HTTP/1.1 200 OK\n"
+				"Content-Type: text/html\n"
+				"\n"
+				"<html><body><h1>Hello, World!</h1></body></html>";
+		}
+	}
+
+	if ( write(client_sockfd, resp, strlen(resp)) < 0 ) {
 		perror("ERROR sending data");
 		return NULL;
 	}
@@ -49,6 +80,8 @@ int main(void) {
 		perror("ERROR opening socket.");
 		exit(1);
 	}
+	// setsockopt()
+	setsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR, &(int){1}, sizeof(int));
 
 	struct sockaddr_in client_addr = {0};
 	socklen_t client_len;
