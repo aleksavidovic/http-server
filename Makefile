@@ -1,6 +1,7 @@
 # Compiler and flags
 CC = gcc
 CFLAGS = -Wall -g -Wextra -Iinclude -std=c11 -MMD -MP
+LIBS = -pthread
 
 # Project structure
 SRCDIR = src
@@ -25,7 +26,7 @@ all: $(TARGET)
 # Rule to link final executable
 $(TARGET): $(OBJS)
 	@echo "Linking..."
-	$(CC) $^ -o $@
+	$(CC) $^ -o $@ $(LIBS)
 	@echo "Build successful! Executable is at $(TARGET)"
 
 # Rule to compile source files into object files
